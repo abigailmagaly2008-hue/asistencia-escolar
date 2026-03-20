@@ -1,0 +1,212 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Escolar</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: linear-gradient(135deg, #c9e7ff, #fce4ec);
+        text-align: center;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        margin: 40px auto;
+        width: 320px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    input, select, button {
+        width: 90%;
+        padding: 10px;
+        margin: 10px;
+        border-radius: 8px;
+        border: none;
+    }
+
+    button {
+        background: #4CAF50;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #45a049;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .admin {
+        background: #fff3cd;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 10px;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 5px;
+    }
+</style>
+
+</head>
+<body>
+
+<!-- REGISTRO ALUMNO -->
+<div class="card" id="alumno">
+    <h2>Registro de Asistencia</h2>
+
+    <input type="text" id="nombre" placeholder="Escribe tu nombre">
+
+    <select id="semestre">
+        <option value="">Selecciona semestre</option>
+        <option value="2">2° Semestre Alimentos</option>
+        <option value="2">2° Semestre Animacion</option>
+        <option value="2">2° Semestre Mantenimiento</option>
+        <option value="2">2° Semestre Ventas</option>
+        <option value="4">4° Semestre Alimentos</option>
+        <option value="4">4° Semestre Animacion</option>
+        <option value="4">4° Semestre Mantenimiento</option>
+        <option value="4">4° Semestre Ventas</option>
+        <option value="6">6° Semestre Alimentos</option>
+        <option value="6">6° Semestre Animacion</option>
+        <option value="6">6° Semestre Mantenimiento</option>
+        <option value="6">6° Semestre Ventas</option>
+    </select>
+
+    <button onclick="registrar('entrada')">Registrar Entrada</button>
+    <button onclick="registrar('salida')">Registrar Salida</button>
+
+    <br><br>
+    <button onclick="mostrarLogin()">Administrador</button>
+</div>
+
+<!-- LOGIN ADMIN -->
+<div class="card hidden" id="login">
+    <h2>Acceso Administrador</h2>
+    <input type="password" id="password" placeholder="Contraseña">
+    <button onclick="login()">Entrar</button>
+    <button onclick="volver()">Volver</button>
+</div>
+
+<!-- PANEL ADMIN -->
+<div class="card admin hidden" id="admin">
+    <h2>Panel Administrativo</h2>
+
+    <select onchange="mostrarLista(this.value)">
+        <option value="">Selecciona semestre</option>
+        <option value="2">2° Semestre Alimentos</option>
+        <option value="2">2° Semestre Animacion</option>
+        <option value="2">2° Semestre Mantenimiento</option>
+        <option value="2">2° Semestre Ventas</option>
+        <option value="4">4° Semestre Alimentos</option>
+        <option value="4">4° Semestre Animacion</option>
+        <option value="4">4° Semestre Mantenimiento</option>
+        <option value="4">4° Semestre Ventas</option>
+        <option value="6">6° Semestre Alimentos</option>
+        <option value="6">6° Semestre Animacion</option>
+        <option value="6">6° Semestre Mantenimiento</option>
+        <option value="6">6° Semestre Ventas</option>
+    </select>
+
+    <div id="tabla"></div>
+
+    <button onclick="cerrarSesion()">Cerrar sesión</button>
+</div>
+
+<script>
+let registros = JSON.parse(localStorage.getItem("registros")) || [];
+
+const ADMIN_PASSWORD = "1234"; // puedes cambiarla
+
+function registrar(tipo) {
+    let nombre = document.getElementById("nombre").value;
+    let semestre = document.getElementById("semestre").value;
+
+    if(nombre === "" || semestre === "") {
+        alert("Completa todos los campos");
+        return;
+    }
+
+    let hora = new Date().toLocaleTimeString();
+
+    registros.push({
+        nombre,
+        semestre,
+        tipo,
+        hora
+    });
+ 
+// ORDENAR POR PRIMER APELLIDO
+registros.sort((a, b) => {
+    let apellidoA = a.nombre.split(" ")[1] || "";
+    let apellidoB = b.nombre.split(" ")[1] || "";
+
+    return apellidoA.toLowerCase().localeCompare(apellidoB.toLowerCase());
+});
+
+localStorage.setItem("registros", JSON.stringify(registros));
+
+    
+    alert("Registro guardado");
+    document.getElementById("nombre").value = "";
+}
+
+function mostrarLogin() {
+    document.getElementById("alumno").classList.add("hidden");
+    document.getElementById("login").classList.remove("hidden");
+}
+
+function volver() {
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("alumno").classList.remove("hidden");
+}
+
+function login() {
+    let pass = document.getElementById("password").value;
+
+    if(pass === ADMIN_PASSWORD) {
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("admin").classList.remove("hidden");
+    } else {
+        alert("Contraseña incorrecta");
+    }
+}
+
+function cerrarSesion() {
+    document.getElementById("admin").classList.add("hidden");
+    document.getElementById("alumno").classList.remove("hidden");
+}
+
+function mostrarLista(sem) {
+    let filtrados = registros.filter(r => r.semestre === sem);
+
+    let html = "<table><tr><th>Nombre</th><th>Tipo</th><th>Hora</th></tr>";
+
+    filtrados.forEach(r => {
+        html += `<tr>
+            <td>${r.nombre}</td>
+            <td>${r.tipo}</td>
+            <td>${r.hora}</td>
+        </tr>`;
+    });
+
+    html += "</table>";
+
+    document.getElementById("tabla").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
